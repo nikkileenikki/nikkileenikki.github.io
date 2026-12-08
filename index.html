@@ -47,6 +47,9 @@
 			<br>
 			<b>Your original aspect ratio is </b>
 			<div id="aspectRatio"><div id="aspectResult">16 : 9</div></div>
+			<div id="aspectBoxWrap">
+				<div id="aspectBox"><span id="aspectBoxLabel">1920 × 1080</span></div>
+			</div>
 		</div>
 	</div>
 	<br>
@@ -654,9 +657,31 @@ function calcARC(){
 	var aspectA = a/GCD;
 	var aspectB = b/GCD;
 	$( "#aspectResult" ).text( aspectA +" : " + aspectB );
-	//console.log(aspectA);
-	//console.log(aspectB);
+	drawAspectBox();
 }
+
+// Draws a box matching the original dimension's aspect ratio,
+// scaled to fit inside the #aspectBoxWrap area
+function drawAspectBox(){
+	var w = parseFloat( $( "#r-width" ).val() );
+	var h = parseFloat( $( "#r-height" ).val() );
+	var maxW = $( "#aspectBoxWrap" ).width();
+	var maxH = $( "#aspectBoxWrap" ).height();
+
+	if ( !(w > 0 && h > 0) ) {
+		$( "#aspectBox" ).hide();
+		return;
+	}
+
+	var scale = Math.min( maxW / w, maxH / h );
+	$( "#aspectBox" ).show().css({
+		width:  Math.max( 2, Math.round( w * scale ) ),
+		height: Math.max( 2, Math.round( h * scale ) )
+	});
+	$( "#aspectBoxLabel" ).text( w + " × " + h );
+}
+
+drawAspectBox();
 
 function calcRetina(){
 	var a = $( "#r-width" ).val();
@@ -919,6 +944,31 @@ td {
 #aspectRatio {
 	width: 300px;
 	position: relative;
+}
+#aspectBoxWrap {
+	width: 280px;
+	height: 160px;
+	margin-top: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+}
+#aspectBox {
+	position: relative;
+	box-sizing: border-box;
+	border: 2px solid #0068ff;
+	background-color: rgba(0,104,255,0.08);
+	transition: width 0.2s ease, height 0.2s ease;
+	overflow: hidden;
+}
+#aspectBoxLabel {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 11px;
+	color: #0068ff;
+	white-space: nowrap;
 }
 #container, #customContainer {
 	width: 1000px;
